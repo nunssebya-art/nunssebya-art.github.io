@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>달려라 보리 - 친구가 보낸 링크</title>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#ff6a00;color:#3a1c00;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.box{background:#fff8ec;border-radius:20px;padding:26px 22px;margin:18px;max-width:380px;width:100%;text-align:center;box-shadow:0 6px 0 #c24d00}
+h1{font-size:22px;margin:0 0 8px}
+p{font-size:15px;line-height:1.5;margin:8px 0}
+a.btn,button{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font-size:17px;font-weight:bold;text-decoration:none;cursor:pointer}
+a.go{background:#ff6a00;color:#fff}
+a.store,button{background:#ffe0b8;color:#7a3300}
+#code{word-break:break-all;font-size:12px;background:#fff;border-radius:10px;padding:8px;margin-top:10px;color:#555;display:none}
+#more{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>달려라 보리</h1>
+  <p id="msg">친구가 링크를 보냈어요!<br>앱을 열고 있어요...</p>
+  <a class="btn go" id="open" href="#">런보리 앱에서 열기</a>
+  <div id="more">
+    <p>앱이 열리지 않나요?<br>앱이 없다면 먼저 받아 주세요.</p>
+    <a class="btn store" id="store" href="https://apps.apple.com/app/id6848516157">앱스토어에서 받기</a>
+    <button id="copy" type="button">코드 복사하기</button>
+    <p style="font-size:13px">앱을 연 뒤 랭킹 &gt; 코드 입력에 붙여넣으면 돼요.</p>
+  </div>
+  <div id="code"></div>
+</div>
+<script>
+(function(){
+  var q=location.search.match(/[?&]x=([^&#]+)/),x='';
+  try{x=q?decodeURIComponent(q[1]):'';}catch(e){x='';}
+  if(!/^RB[CFR]~[^\s]{1,300}$/.test(x))x='';
+  var open=document.getElementById('open'),more=document.getElementById('more'),code=document.getElementById('code'),copy=document.getElementById('copy');
+  var target='runbori://open'+(x?'?x='+encodeURIComponent(x):'');
+  open.href=target;
+  if(x){code.style.display='block';code.textContent=x;}
+  else{document.getElementById('msg').textContent='런보리 앱을 열 수 있어요.';}
+  copy.onclick=function(){
+    if(!x)return;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(function(){copy.textContent='복사했어요!';},function(){});}
+    else{var r=document.createRange();r.selectNodeContents(code);var s=getSelection();s.removeAllRanges();s.addRange(r);}
+  };
+  setTimeout(function(){location.href=target;},400);
+  setTimeout(function(){more.style.display='block';},1800);
+})();
+</script>
+</body>
+</html>
