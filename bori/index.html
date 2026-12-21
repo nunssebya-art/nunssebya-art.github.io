@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>달려라 보리 - 친구가 보낸 링크</title>
+<title>달려라 보리 - 배달 대작전</title>
+<meta property="og:title" content="달려라 보리 - 배달 대작전">
+<meta property="og:description" content="국물을 흘리지 말고 달려서 배달해요! 친구와 함정 대결도 할 수 있어요.">
 <style>
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#ff6a00;color:#3a1c00;min-height:100vh;display:flex;align-items:center;justify-content:center}
 .box{background:#fff8ec;border-radius:20px;padding:26px 22px;margin:18px;max-width:380px;width:100%;text-align:center;box-shadow:0 6px 0 #c24d00}
@@ -12,40 +14,87 @@ p{font-size:15px;line-height:1.5;margin:8px 0}
 a.btn,button{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font-size:17px;font-weight:bold;text-decoration:none;cursor:pointer}
 a.go{background:#ff6a00;color:#fff}
 a.store,button{background:#ffe0b8;color:#7a3300}
+.step{text-align:left;font-size:14px;margin:14px 0 2px;font-weight:bold}
+.small{font-size:13px;color:#7a5a3a}
 #code{word-break:break-all;font-size:12px;background:#fff;border-radius:10px;padding:8px;margin-top:10px;color:#555;display:none}
-#more{display:none}
+.sec{display:none}
 </style>
 </head>
 <body>
 <div class="box">
   <h1>달려라 보리</h1>
-  <p id="msg">친구가 링크를 보냈어요!<br>앱을 열고 있어요...</p>
-  <a class="btn go" id="open" href="#">런보리 앱에서 열기</a>
-  <div id="more">
-    <p>앱이 열리지 않나요?<br>앱이 없다면 먼저 받아 주세요.</p>
-    <a class="btn store" id="store" href="https://apps.apple.com/app/id6848516157">앱스토어에서 받기</a>
+  <p id="msg">국물을 흘리지 말고 달려서 배달해요!</p>
+
+  <!-- 친구가 보낸 코드가 있을 때: 앱 열기 -->
+  <div id="openSec" class="sec">
+    <a class="btn go" id="open" href="#">런보리 앱에서 열기</a>
+  </div>
+
+  <!-- 아이폰 -->
+  <div id="iosSec" class="sec">
+    <p id="iosHint">앱이 없다면 먼저 받아 주세요.</p>
+    <a class="btn go" id="ios" href="https://apps.apple.com/app/id6848516157">앱스토어에서 받기</a>
+  </div>
+
+  <!-- 안드로이드: 테스트 참여 (3단계) -->
+  <div id="andSec" class="sec">
+    <p id="andHint">안드로이드는 지금 테스트로 참여해요. 순서대로 눌러 주세요.</p>
+    <div class="step">1단계 · 구글 그룹 가입</div>
+    <a class="btn store" href="https://groups.google.com/g/sunja-testers" target="_blank" rel="noopener">구글 그룹 가입하기</a>
+    <div class="step">2단계 · 테스트 참여</div>
+    <a class="btn store" href="https://play.google.com/apps/testing/com.jangjisoo.runbori" target="_blank" rel="noopener">테스트 참여하기</a>
+    <div class="step">3단계 · 설치</div>
+    <a class="btn go" href="https://play.google.com/store/apps/details?id=com.jangjisoo.runbori" target="_blank" rel="noopener">구글 플레이에서 설치</a>
+    <p class="small">테스트 기간(14일) 동안은 앱을 지우지 말고 가끔 켜 주세요.</p>
+  </div>
+
+  <!-- 컴퓨터 등: 둘 다 보여 주기 -->
+  <div id="pcSec" class="sec">
+    <p>휴대폰에서 이 링크를 열면 내 폰에 맞는 설치 방법만 보여요. 지금은 아래에 둘 다 보여 드려요.</p>
+  </div>
+
+  <div id="more" class="sec">
     <button id="copy" type="button">코드 복사하기</button>
-    <p style="font-size:13px">앱을 연 뒤 랭킹 &gt; 코드 입력에 붙여넣으면 돼요.</p>
+    <p class="small">앱을 연 뒤 랭킹 &gt; 코드 입력에 붙여넣으면 돼요.</p>
   </div>
   <div id="code"></div>
 </div>
 <script>
 (function(){
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var isAnd=/Android/i.test(ua);
+  var $=function(i){return document.getElementById(i);};
+  var show=function(i){$(i).style.display='block';};
   var q=location.search.match(/[?&]x=([^&#]+)/),x='';
   try{x=q?decodeURIComponent(q[1]):'';}catch(e){x='';}
   if(!/^RB[CFR]~[^\s]{1,300}$/.test(x))x='';
-  var open=document.getElementById('open'),more=document.getElementById('more'),code=document.getElementById('code'),copy=document.getElementById('copy');
   var target='runbori://open'+(x?'?x='+encodeURIComponent(x):'');
-  open.href=target;
-  if(x){code.style.display='block';code.textContent=x;}
-  else{document.getElementById('msg').textContent='런보리 앱을 열 수 있어요.';}
-  copy.onclick=function(){
+  $('open').href=target;
+
+  if(x){
+    $('msg').innerHTML='친구가 링크를 보냈어요!<br>앱을 열고 있어요...';
+    $('code').style.display='block';$('code').textContent=x;
+    if(isIOS||isAnd)show('openSec');
+    $('iosHint').textContent='앱이 열리지 않나요? 앱이 없다면 먼저 받아 주세요.';
+    $('andHint').textContent='앱이 없다면 먼저 설치해 주세요. 안드로이드는 지금 테스트로 참여해요.';
+  }else{
+    $('msg').innerHTML='친구가 같이 하자고 초대했어요!<br>국물을 흘리지 말고 달려서 배달해요.';
+    if(isIOS||isAnd)show('openSec'),$('open').textContent='이미 설치했어요 · 앱 열기';
+  }
+
+  if(isIOS)show('iosSec');
+  else if(isAnd)show('andSec');
+  else{show('pcSec');show('iosSec');show('andSec');}
+  if(x)show('more');
+
+  $('copy').onclick=function(){
     if(!x)return;
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(function(){copy.textContent='복사했어요!';},function(){});}
-    else{var r=document.createRange();r.selectNodeContents(code);var s=getSelection();s.removeAllRanges();s.addRange(r);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(function(){$('copy').textContent='복사했어요!';},function(){});}
+    else{var r=document.createRange();r.selectNodeContents($('code'));var s=getSelection();s.removeAllRanges();s.addRange(r);}
   };
-  setTimeout(function(){location.href=target;},400);
-  setTimeout(function(){more.style.display='block';},1800);
+  /* 코드가 있을 때만 자동으로 앱을 연다 (초대 링크는 자동으로 열지 않는다) */
+  if(x&&(isIOS||isAnd))setTimeout(function(){location.href=target;},400);
 })();
 </script>
 </body>
